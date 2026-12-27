@@ -411,6 +411,10 @@
   cursor: pointer;
 }
 
+    #switchBtn {
+      display: none;
+    }
+
 .quiz-options input {
   width: 16px;
   margin: 0;
@@ -639,9 +643,6 @@ body.nav-collapsed {
   .site-nav.is-collapsed .nav-brand {
     display: block;
   }
-} 
-#switchBtn {
-  display: none;
 }
 </style>
 </head>
@@ -688,10 +689,7 @@ body.nav-collapsed {
           <p class="sub">التقييم بياخد أقل من دقيقة.</p>
 
           <label for="lesson">اسم الدرس</label>
-          <input id="lesson" required placeholder="مثال: قوانين الحركة">
-
-          <label for="studentName">اسمك (اختياري)</label>
-          <input id="studentName" placeholder="اكتب اسمك لو حابب">
+          <input id="lesson" required placeholder="مثال: قوانين الحركة">
 
           <label>قد إيه فهمت الدرس؟</label>
 
@@ -784,10 +782,8 @@ body.nav-collapsed {
         <div class="admin-actions">
           <div>
             <h2 id="dashLesson">كل الدروس</h2>
-            <p class="sub">ملخص التقييمات المسجلة على هذا المتصفح</p>
+            <p class="sub">ملخص التقييمات المرسلة من كل الطلبة</p>
           </div>
-
-          <button class="quiet" id="resetBtn">مسح البيانات</button>
         </div>
 
         <label for="filterLesson">تصفية حسب الدرس</label>
@@ -825,199 +821,139 @@ body.nav-collapsed {
     </section>
   </main>
 
-  <footer> 
-     
-  </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
-    const KEY = 'fahimt_feedback_v1';
-    const TEACHER_PASSWORD = 'elsaqa123';
-
-    function readData() {
-      try {
-        return JSON.parse(localStorage.getItem(KEY) || '[]');
-      } catch {
-        return [];
-      }
-    }
-
-    function saveData(data) {
-      localStorage.setItem(KEY, JSON.stringify(data));
-    }
+    const SUPABASE_URL = 'https://igghvpewelcdcrsevhow.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_YClh6Vv2rWU0NaAJE15oYQ_3NIinEea';
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
 
     const form = document.getElementById('feedbackForm');
+    const notice = document.getElementById('notice');
 
-    form.addEventListener('submit', event => {
+    form.addEventListener('submit', async event => {
       event.preventDefault();
+      const submitButton = form.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      notice.textContent = 'جاري إرسال التقييم...';
 
-      const data = readData();
+      const { error } = await supabaseClient
+        .from('lesson_feedback')
+        .insert({
+          lesson: document.getElementById('lesson').value.trim(),
+          understanding: new FormData(form).get('understanding'),
+          question: document.getElementById('question').value.trim()
+        });
 
-      data.push({
-        lesson: document.getElementById('lesson').value.trim(),
-        name: document.getElementById('studentName').value.trim(),
-        level: new FormData(form).get('understanding'),
-        question: document.getElementById('question').value.trim(),
-        time: Date.now()
-      });
+      submitButton.disabled = false;
+      if (error) {
+        console.error('Could not save feedback:', error);
+        notice.textContent = 'ماقدرناش نبعت التقييم. اتأكد من الإنترنت وجرب تاني.';
+        return;
+      }
 
-      saveData(data);
       form.reset();
-
-      document.getElementById('notice').textContent =
-        'اتسجل تقييمك، شكرًا لمشاركتك!';
+      notice.textContent = 'اتسجل تقييمك، شكرًا لمشاركتك!';
     });
 
     const dashboard = document.getElementById('dashboardView');
     const student = document.getElementById('studentView');
     const switchButton = document.getElementById('switchBtn');
-
     let teacherLoggedIn = false;
 
-    switchButton.addEventListener('click', () => {
-      if (!teacherLoggedIn) {
-        const enteredPassword = prompt('دخول المستر: اكتب كلمة المرور');
-
-        if (enteredPassword === null) {
-          return;
-        }
-
-        if (enteredPassword !== TEACHER_PASSWORD) {
-          alert('كلمة المرور غير صحيحة');
-          return;
-        }
-
-        teacherLoggedIn = true;
-      }
-
+    switchButton.addEventListener('click', async () => {
       const showDashboard = !dashboard.classList.contains('active');
 
-      dashboard.classList.toggle('active', showDashboard);
-      student.classList.toggle('hidden', showDashboard);
-
-      switchButton.textContent = showDashboard
-        ? 'تسجيل خروج المستر'
-        : 'دخول المستر';
-
       if (showDashboard) {
-        renderDashboard();
+        const email = prompt('اكتب إيميل حساب المستر');
+        if (email === null) return;
+        const password = prompt('اكتب كلمة مرور حساب المستر');
+        if (password === null) return;
+
+        const { error } = await supabaseClient.auth.signInWithPassword({
+          email: email.trim(),
+          password
+        });
+
+        if (error) {
+          alert('تعذر تسجيل الدخول. راجع الإيميل وكلمة المرور.');
+          return;
+        }
+        teacherLoggedIn = true;
+        dashboard.classList.add('active');
+        student.classList.add('hidden');
+        await renderDashboard();
       } else {
+        await supabaseClient.auth.signOut();
         teacherLoggedIn = false;
+        dashboard.classList.remove('active');
+        student.classList.remove('hidden');
       }
     });
 
-    document
-      .getElementById('filterLesson')
-      .addEventListener('input', renderDashboard);
+    document.getElementById('filterLesson').addEventListener('input', () => {
+      if (dashboard.classList.contains('active')) renderDashboard();
+    });
 
-    function renderDashboard() {
-      const query = document
-        .getElementById('filterLesson')
-        .value.trim()
-        .toLowerCase();
-
-      const all = readData();
-
-      const rows = all.filter(item =>
-        !query || item.lesson.toLowerCase().includes(query)
-      );
-
-      const total = rows.length;
-
-      const counts = {
-        understood: 0,
-        partial: 0,
-        notunderstood: 0
-      };
-
-      rows.forEach(item => {
-        counts[item.level]++;
-      });
-
-      document.getElementById('understoodCount').textContent =
-        counts.understood;
-
-      document.getElementById('partialCount').textContent =
-        counts.partial;
-
-      document.getElementById('notCount').textContent =
-        counts.notunderstood;
-
-      function percentage(level) {
-        return total
-          ? Math.round(counts[level] / total * 100)
-          : 0;
-      }
-
-      document.getElementById('understoodPct').textContent =
-        percentage('understood') + '%';
-
-      document.getElementById('partialPct').textContent =
-        percentage('partial') + '%';
-
-      document.getElementById('notPct').textContent =
-        percentage('notunderstood') + '%';
-
-      document.getElementById('barU').style.width =
-        percentage('understood') + '%';
-
-      document.getElementById('barP').style.width =
-        percentage('partial') + '%';
-
-      document.getElementById('barN').style.width =
-        percentage('notunderstood') + '%';
-
-      document.getElementById('dashLesson').textContent =
-        query
-          ? 'نتائج: ' + document.getElementById('filterLesson').value
-          : 'كل الدروس';
-
-      const questions = rows.filter(item => item.question);
+    async function renderDashboard() {
+      const query = document.getElementById('filterLesson').value.trim().toLowerCase();
       const questionList = document.getElementById('questionList');
+      const { data: all, error } = await supabaseClient
+        .from('lesson_feedback')
+        .select('lesson, understanding, question, created_at')
+        .order('created_at', { ascending: false });
 
-      if (questions.length === 0) {
-        questionList.innerHTML =
-          '<div class="empty">لسه مفيش أسئلة مكتوبة.</div>';
+      if (error) {
+        console.error('Could not load feedback:', error);
+        questionList.innerHTML = '<div class="empty">تعذر تحميل التقييمات. جرّب تسجيل الدخول مرة تانية.</div>';
         return;
       }
 
-      questionList.innerHTML = questions
-        .slice()
-        .reverse()
-        .map(item => {
-          const studentName = item.name
-            ? ' · ' + escapeHtml(item.name)
-            : ' · طالب';
+      const rows = (all || []).filter(item =>
+        !query || item.lesson.toLowerCase().includes(query)
+      );
+      const total = rows.length;
+      const counts = { understood: 0, partial: 0, notunderstood: 0 };
+      rows.forEach(item => {
+        if (Object.prototype.hasOwnProperty.call(counts, item.understanding)) {
+          counts[item.understanding]++;
+        }
+      });
 
-          return (
-            '<div class="question">' +
-              '<b>' + escapeHtml(item.lesson) + studentName + '</b>' +
-              '<p>' + escapeHtml(item.question) + '</p>' +
-            '</div>'
-          );
-        })
-        .join('');
+      document.getElementById('understoodCount').textContent = counts.understood;
+      document.getElementById('partialCount').textContent = counts.partial;
+      document.getElementById('notCount').textContent = counts.notunderstood;
+      const percentage = level => total ? Math.round(counts[level] / total * 100) : 0;
+      document.getElementById('understoodPct').textContent = percentage('understood') + '%';
+      document.getElementById('partialPct').textContent = percentage('partial') + '%';
+      document.getElementById('notPct').textContent = percentage('notunderstood') + '%';
+      document.getElementById('barU').style.width = percentage('understood') + '%';
+      document.getElementById('barP').style.width = percentage('partial') + '%';
+      document.getElementById('barN').style.width = percentage('notunderstood') + '%';
+      document.getElementById('dashLesson').textContent = query
+        ? 'نتائج: ' + document.getElementById('filterLesson').value
+        : 'كل الدروس';
+
+      const questions = rows.filter(item => item.question);
+      if (questions.length === 0) {
+        questionList.innerHTML = '<div class="empty">لسه مفيش أسئلة مكتوبة.</div>';
+        return;
+      }
+      questionList.innerHTML = questions.map(item =>
+        '<div class="question"><b>' + escapeHtml(item.lesson) + '</b>' +
+        '<p>' + escapeHtml(item.question) + '</p></div>'
+      ).join('');
     }
 
     function escapeHtml(text) {
-      return text.replace(/[&<>"']/g, character => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
+      return String(text).replace(/[&<>"']/g, character => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[character]));
     }
 
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      const shouldReset = confirm(
-        'تمسح كل التقييمات المحفوظة على هذا المتصفح؟'
-      );
-
-      if (shouldReset) {
-        saveData([]);
-        renderDashboard();
-      }
-    });
     const questionBank = {
   "lesson2": [
     {
@@ -1542,12 +1478,13 @@ function setActiveNav(buttonId) {
   document.getElementById(buttonId).classList.add('active');
 }
 
-function showStudentPage(mode, buttonId) {
+async function showStudentPage(mode, buttonId) {
   const studentView = document.getElementById('studentView');
   const dashboardView = document.getElementById('dashboardView');
 
   if (dashboardView.classList.contains('active')) {
     dashboardView.classList.remove('active');
+    await supabaseClient.auth.signOut();
     teacherLoggedIn = false;
     document.getElementById('switchBtn').textContent = 'دخول المستر';
   }
