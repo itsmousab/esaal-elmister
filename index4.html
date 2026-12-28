@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إسأل المستر</title>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--plum:#73204f;--deep:#3d0f2b;--bg:#f7f2f6;--card:#fff;--line:#e4d6df;--soft:#75596a;--ok:#1f7a5c;--mid:#a86a00;--no:#b23b32}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--deep);font:16px/1.7 Alexandria,sans-serif}
+header{background:var(--plum);color:#fff;padding:18px 16px 70px}
+.wrap{max-width:760px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-size:24px;font-weight:800}
+nav{display:flex;gap:4px;background:#0003;padding:4px;border-radius:14px}
+nav button{border:0;background:none;color:#fff;padding:8px 12px;border-radius:10px;font:600 14px Alexandria,sans-serif}
+nav button[aria-current=page]{background:#fff;color:var(--plum)}
+main{max-width:760px;margin:-48px auto 40px;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px}
+h1{font-size:28px;margin:0;line-height:1.4}h2{font-size:18px;margin:26px 0 8px}
+.sub{color:var(--soft);margin:4px 0 18px}
+label,legend{display:block;font-weight:600;margin:18px 0 8px;padding:0}
+input,select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:100px;resize:vertical}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+:focus-visible{outline:3px solid #d9679f;outline-offset:2px}
+button{cursor:pointer;font:inherit}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.levels label{margin:0;position:relative;text-align:center}
+.levels input{position:absolute;opacity:0}
+.levels span{display:block;border:2px solid var(--line);border-radius:16px;padding:14px 4px;font-size:14px;cursor:pointer}
+.levels b{display:block;font-size:34px}
+.levels input:checked+span{border-color:var(--c);box-shadow:inset 0 -6px var(--c);color:var(--c)}
+.levels input:focus-visible+span{outline:3px solid #d9679f}
+.main-btn{width:100%;margin-top:20px;border:0;border-radius:12px;padding:14px;background:var(--plum);color:#fff;font-weight:600}
+.main-btn:disabled{opacity:.6}
+.ghost{border:1.5px solid var(--line);background:#fff;color:var(--plum);border-radius:10px;padding:8px 14px}
+.msg{min-height:26px;margin:10px 0 0;font-weight:600}
+.opt{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:11px;margin:8px 0;font-weight:400}
+.opt input{width:18px;flex:none}
+.right{border-color:var(--ok);background:#eaf6f1}.wrong{border-color:var(--no);background:#fcefed}
+.why{color:var(--soft);font-size:14px;margin:4px 0}
+.row{display:flex;gap:8px;align-items:center}
+.row select{flex:1}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px;text-align:center}
+.stats div{border-top:5px solid var(--c);background:var(--bg);border-radius:10px;padding:10px 4px;font-size:13px}
+.stats strong{display:block;font-size:28px}
+.q{border-inline-start:4px solid var(--plum);background:var(--bg);border-radius:8px;padding:10px 14px;margin:8px 0;overflow-wrap:anywhere}
+.q small{color:var(--soft);display:block}
+.photo{width:64px;height:64px;border-radius:50%;object-fit:cover}
+[hidden]{display:none!important}
+@media(max-width:560px){nav{width:100%}nav button{flex:1}.card{padding:18px}h1{font-size:23px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+<div class="brand">إسأل المستر</div>
+<nav aria-label="أقسام الموقع">
+<button data-tab="rate" aria-current="page">تقييم الدرس</button>
+<button data-tab="quiz">اختبر نفسك</button>
+<button data-tab="teacher">لوحة المستر</button>
+<button id="out" hidden>خروج</button>
+</nav>
+</div></header>
+<main>
+<section class="card" id="auth" hidden>
+<h1>ادخل بحسابك</h1>
+<p class="sub">أول مرة؟ اكتب إيميل وكلمة مرور ودوس "حساب جديد".</p>
+<form id="authForm">
+<label for="sEmail">الإيميل</label><input id="sEmail" type="email" autocomplete="username" required dir="ltr">
+<label for="sPass">كلمة المرور (8 حروف على الأقل)</label><input id="sPass" type="password" minlength="8" autocomplete="current-password" required dir="ltr">
+<button class="main-btn" value="in">دخول</button>
+<button class="ghost" value="up" style="width:100%;margin-top:8px">حساب جديد</button>
+<p class="msg" id="authMsg" role="alert"></p>
+</form>
+</section>
+<section class="card" id="rate" hidden>
+<h1>فهمت درس النهارده؟</h1>
+<p class="sub">قول للمستر بصراحة، عشان يعرف يعيد إيه. مش هتاخد دقيقة.</p>
+<form id="feedbackForm">
+<label for="lesson">الدرس</label>
+<select id="lesson" required></select>
+<fieldset><legend>فهمت قد إيه؟</legend><div class="levels">
+<label style="--c:var(--ok)"><input type="radio" name="level" value="understood" required><span><b>🙂</b>فهمت</span></label>
+<label style="--c:var(--mid)"><input type="radio" name="level" value="partial"><span><b>🤔</b>نص نص</span></label>
+<label style="--c:var(--no)"><input type="radio" name="level" value="notunderstood"><span><b>🙋</b>مفهمتش</span></label>
+</div></fieldset>
+<label for="question">سؤالك (اختياري)</label>
+<textarea id="question" maxlength="500" placeholder="إيه النقطة اللي وقفت معاك؟"></textarea>
+<button class="main-btn">إرسال التقييم</button>
+<p class="msg" id="sent" role="status"></p>
+</form>
+</section>
+
+<section class="card" id="quiz" hidden>
+<h1>اختبر نفسك</h1>
+<p class="sub">اختار الدرس وجاوب، والنتيجة هتظهر فورًا.</p>
+<select id="quizLesson" aria-label="درس الاختبار"></select>
+<form id="quizForm"></form>
+</section>
+
+<section class="card" id="teacher" hidden>
+<form id="loginForm">
+<h1>دخول المستر</h1>
+<label for="email">الإيميل</label><input id="email" type="email" autocomplete="username" required dir="ltr">
+<label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required dir="ltr">
+<button class="main-btn">دخول</button>
+<p class="msg" id="loginMsg" role="alert"></p>
+</form>
+<div id="dash" hidden>
+<div class="row" style="justify-content:space-between"><div class="row"><img class="photo" src="teacher.png.jpg" alt="صورة المستر"><h1>متابعة الدروس</h1></div><button class="ghost" id="logout">خروج</button></div>
+<label for="filter">الدرس</label>
+<div class="row"><select id="filter"></select><button class="ghost" id="refresh">تحديث</button></div>
+<p class="msg" id="dashMsg" role="status"></p>
+<div class="stats" id="stats"></div>
+<h2>أسئلة الطلبة</h2>
+<div id="questions"></div>
+</div>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4"></script>
+<script>
+const db = window.supabase?.createClient('https://igghvpewelcdcrsevhow.supabase.co', 'sb_publishable_YClh6Vv2rWU0NaAJE15oYQ_3NIinEea');
+const LESSONS = [["lesson1", "الدرس الأول: تطور تكنولوجيا المعلومات والتحول الاجتماعي"], ["lesson2", "الدرس الثاني: كيف يعمل الذكاء الاصطناعي"], ["lesson3", "الدرس الثالث: الذكاء الاصطناعي في الحياة اليومية والصناعة"], ["lesson4", "الدرس الرابع: القضايا الأخلاقية المتعلقة بالذكاء الاصطناعي"], ["lesson5", "الدرس الأول: تقنيات التشفير والمصادقة"], ["lesson6", "الدرس الثاني: تصميم أمن الشبكات"], ["lesson7", "الدرس الثالث: الاستجابة للحوادث وإدارة المخاطر"], ["lesson8", "الدرس الأول: البنية العامة لتطبيقات الويب"], ["lesson9", "الدرس الثاني: طرق الاتصال في تطبيقات الويب"], ["lesson10", "الدرس الثالث: أساسيات تكنولوجيا الواجهة الأمامية"], ["lesson11", "الدرس الأول: أنواع الوسائط وخصائصها"], ["lesson12", "الدرس الثاني: تصميم المعلومات وتجربة المستخدم للمواقع الإلكترونية"], ["lesson13", "الدرس الثالث: طرق تقييم المواقع الإلكترونية"], ["lesson14", "الدرس الرابع: عملية التحسين التكراري للمواقع الإلكترونية"]];
+const questionBank = {"lesson2":[{"question":"إيه اللي بيميز التعلّم الآلي عن برمجة كل قاعدة يدويًا؟","options":["يتعلم أنماطًا من البيانات ليستخدمها في التنبؤ أو اتخاذ قرار","يحوّل كل الصور إلى ملفات صوتية","يمنع الكمبيوتر من تخزين أي بيانات"],"answer":0,"explanation":"التعلّم الآلي يعتمد على أمثلة وبيانات لاكتشاف الأنماط."},{"question":"التعلّم العميق يعتمد غالبًا على:","options":["شبكات عصبية ذات طبقات متعددة","جداول ورقية فقط","اتصال الإنترنت وحده من غير بيانات"],"answer":0,"explanation":"التعلّم العميق فرع من التعلّم الآلي يستخدم شبكات عصبية متعددة الطبقات."},{"question":"إيه المقصود بالهلوسة في الذكاء الاصطناعي التوليدي؟","options":["إنتاج إجابة تبدو مقنعة لكنها غير صحيحة أو غير موثوقة","إيقاف الجهاز بسبب سخونته","تحويل النص إلى صورة بشكل صحيح دائمًا"],"answer":0,"explanation":"قد ينتج النموذج معلومات خاطئة بثقة، لذلك لازم نراجع الإجابات."}],"lesson3":[{"question":"مساعد صوتي يحوّل كلام المستخدم إلى أمر يفهمه يستخدم أساسًا:","options":["التعرّف على الكلام","التشفير المتماثل","ضغط الصور"],"answer":0,"explanation":"التعرّف على الكلام يحلل الصوت لاستخراج الكلمات أو الأوامر."},{"question":"كيف يساعد الذكاء الاصطناعي مصنعًا في اكتشاف المنتجات المعيبة؟","options":["يفحص صور المنتجات ويتعرف على الأنماط أو العيوب","يغيّر لون الشاشة فقط","يوقف تسجيل بيانات الإنتاج"],"answer":0,"explanation":"يمكن للرؤية الحاسوبية تحليل الصور للمساعدة في فحص الجودة."},{"question":"تطبيق يقترح فيديوهات تناسب اهتمام المستخدم يعتمد على:","options":["نظام توصية يحلل الأنماط والتفضيلات","جدار حماية للشبكة","شهادة رقمية للموقع"],"answer":0,"explanation":"أنظمة التوصية تستخدم بيانات التفاعل لتقديم اقتراحات مناسبة."}],"lesson4":[{"question":"قد يظهر تحيّز في قرار نظام ذكاء اصطناعي عندما:","options":["تكون بيانات التدريب غير متوازنة أو لا تمثل كل الفئات","يكون اسم الملف طويلًا","يُعرض النظام على شاشة كبيرة"],"answer":0,"explanation":"البيانات غير الممثلة قد تجعل النتائج غير عادلة لبعض الفئات."},{"question":"ما فائدة الذكاء الاصطناعي القابل للتفسير؟","options":["يساعد على فهم أسباب القرار أو التنبؤ","يجعل النموذج لا يحتاج إلى بيانات","يمنع المستخدم من رؤية النتيجة"],"answer":0,"explanation":"التفسير يساعد على مراجعة القرار ومحاسبة النظام عند الحاجة."},{"question":"أي ممارسة تحمي خصوصية مستخدمي نظام ذكاء اصطناعي؟","options":["جمع البيانات اللازمة فقط وتأمينها","نشر بيانات المستخدمين للجميع","الاحتفاظ بكل البيانات بلا سبب"],"answer":0,"explanation":"تقليل البيانات وحمايتها يقللان مخاطر إساءة استخدامها."}],"lesson5":[{"question":"ما وظيفة HTTPS عند زيارة موقع؟","options":["حماية الاتصال بتشفيره أثناء انتقال البيانات","زيادة حجم الصور","حذف حساب المستخدم"],"answer":0,"explanation":"HTTPS يستخدم TLS لحماية البيانات المتبادلة بين المتصفح والموقع."},{"question":"في التشفير المتماثل، عادةً:","options":["يُستخدم المفتاح نفسه للتشفير وفك التشفير","لا توجد مفاتيح","يُستخدم اسم الموقع بدل المفتاح"],"answer":0,"explanation":"التشفير المتماثل سريع، ويلزم حماية المفتاح المشترك."},{"question":"المصادقة الثنائية تعني:","options":["استخدام عاملين مختلفين للتحقق من هوية المستخدم","كتابة كلمة المرور مرتين","إنشاء حسابين للمستخدم"],"answer":0,"explanation":"العامل الثاني يضيف طبقة تحقق مثل رمز مؤقت بجانب كلمة المرور."}],"lesson6":[{"question":"ما دور جدار الحماية (Firewall)؟","options":["مراقبة حركة الشبكة والسماح بها أو حجبها وفق قواعد","إنشاء محتوى الموقع","ضغط ملفات الفيديو"],"answer":0,"explanation":"جدار الحماية يطبق قواعد على حركة البيانات الداخلة والخارجة."},{"question":"لماذا توضع بعض الخوادم العامة في منطقة DMZ؟","options":["لعزلها عن الشبكة الداخلية وتقليل أثر الاختراق","لجعلها بلا اتصال بالإنترنت","لتخزين كلمات المرور كنص واضح"],"answer":0,"explanation":"المنطقة العازلة تحد من الوصول المباشر إلى الشبكة الداخلية."},{"question":"ما فائدة VPN؟","options":["إنشاء اتصال مشفر عبر شبكة عامة","إزالة الحاجة إلى كلمات المرور دائمًا","زيادة دقة الشاشة"],"answer":0,"explanation":"الشبكة الخاصة الافتراضية تحمي الاتصال أثناء استخدام شبكة عامة."}],"lesson7":[{"question":"ما أول ما يساعد المؤسسة على الاستجابة لحادث أمني؟","options":["وجود خطة وأدوار ونسخ احتياطية معدّة مسبقًا","انتظار انتهاء الحادث دون متابعة","حذف كل سجلات النظام فورًا"],"answer":0,"explanation":"الاستعداد المسبق يسرّع الاستجابة ويقلل الارتباك."},{"question":"بعد اكتشاف حادث أمني، ما هدف الاحتواء؟","options":["منع انتشار الحادث وتقليل أثره","إخفاء الحادث عن فريق التقنية","إيقاف النسخ الاحتياطي"],"answer":0,"explanation":"الاحتواء يحد من الضرر قبل إزالة السبب والتعافي."},{"question":"تقدير المخاطر يعتمد عادةً على:","options":["احتمال وقوع الخطر وحجم أثره","لون واجهة البرنامج","عدد صفحات الموقع فقط"],"answer":0,"explanation":"تقييم الاحتمال والأثر يساعد على ترتيب المخاطر حسب الأولوية."}],"lesson8":[{"question":"أي جزء يعرض الصفحة ويتفاعل معه المستخدم مباشرة؟","options":["الواجهة الأمامية (Front end)","قاعدة البيانات وحدها","مركز الشبكة فقط"],"answer":0,"explanation":"الواجهة الأمامية هي الجزء الذي يظهر للمستخدم في المتصفح."},{"question":"ما وظيفة قاعدة البيانات في تطبيق ويب؟","options":["تخزين المعلومات وتنظيمها واسترجاعها","تنسيق ألوان الأزرار فقط","إرسال الكهرباء إلى الخادم"],"answer":0,"explanation":"تخزن قاعدة البيانات بيانات التطبيق لتُستخدم عند الحاجة."},{"question":"في نموذج العميل والخادم، العميل غالبًا:","options":["يرسل طلبًا والخادم يعالجه ويرد عليه","يعمل دائمًا دون أي اتصال بالخادم","هو اسم آخر لقاعدة البيانات"],"answer":0,"explanation":"المتصفح عميل يطلب موارد أو بيانات من الخادم."}],"lesson9":[{"question":"ما الاستخدام الشائع لطلب HTTP GET؟","options":["طلب بيانات أو صفحة من الخادم","حذف كل ملفات الخادم","تغيير كلمة مرور الشبكة تلقائيًا"],"answer":0,"explanation":"GET يُستخدم عادةً لاسترجاع مورد من الخادم."},{"question":"ما الاستخدام الشائع لطلب HTTP POST؟","options":["إرسال بيانات إلى الخادم لمعالجتها","عرض عنوان الموقع فقط","تشفير القرص الصلب"],"answer":0,"explanation":"POST يُستخدم غالبًا لإرسال بيانات مثل نموذج إلى الخادم."},{"question":"ما JSON؟","options":["صيغة نصية شائعة لتبادل البيانات بين الأنظمة","نوع من جدران الحماية","لغة لتصميم الدوائر الكهربائية"],"answer":0,"explanation":"JSON ينظم البيانات في أزواج مفاتيح وقيم وقوائم."}],"lesson10":[{"question":"أي ربط بين تقنيات الواجهة الأمامية صحيح؟","options":["HTML للبنية، CSS للمظهر، JavaScript للسلوك والتفاعل","HTML للتشفير، CSS لقواعد البيانات، JavaScript للطباعة فقط","كلها تؤدي الوظيفة نفسها"],"answer":0,"explanation":"لكل تقنية دور مختلف ومتكامل في بناء واجهة الويب."},{"question":"ما فائدة عناصر HTML الدلالية مثل header وmain؟","options":["توضح معنى أجزاء الصفحة للمتصفح والمطور وأدوات الوصول","تشفّر كلمات المرور","تستبدل كل ملفات CSS"],"answer":0,"explanation":"العناصر الدلالية تجعل بنية المحتوى أوضح وأسهل للفهم."},{"question":"التصميم المتجاوب يساعد الموقع على:","options":["التكيف مع أحجام الشاشات المختلفة","العمل على شاشة واحدة فقط","إخفاء كل النصوص على الهاتف"],"answer":0,"explanation":"التصميم المتجاوب يحسن عرض الموقع على الهاتف والحاسوب."}],"lesson11":[{"question":"ما الفرق المعتاد بين صورة نقطية وصورة متجهة؟","options":["النقطية تتكون من بكسلات، والمتجهة من أشكال ومسارات","المتجهة تتكون من صوت","لا يمكن تكبير أي صورة متجهة"],"answer":0,"explanation":"قد تفقد الصورة النقطية وضوحها عند التكبير، بينما تتوسع المتجهة بسلاسة."},{"question":"أي صيغة مناسبة غالبًا لشعار يحتاج أن يبقى واضحًا عند التكبير؟","options":["SVG","MP3","TXT"],"answer":0,"explanation":"SVG صيغة متجهة مناسبة للرسومات والشعارات."},{"question":"ما أثر ضغط ملف صورة بدرجة كبيرة جدًا؟","options":["يقل حجم الملف وقد تقل الجودة","يزداد وضوح كل التفاصيل دائمًا","يتحول الملف إلى صفحة ويب"],"answer":0,"explanation":"الضغط قد يقلل الحجم، لكن الضغط الفاقد قد يخفض جودة الصورة."}],"lesson12":[{"question":"ما المقصود بشخصية المستخدم (Persona) في تصميم الموقع؟","options":["وصف تمثيلي لفئة من المستخدمين واحتياجاتها","كلمة مرور للموقع","قائمة بألوان الشاشة فقط"],"answer":0,"explanation":"الشخصية تساعد الفريق على فهم المستخدمين وأهدافهم."},{"question":"ما فائدة المخطط الهيكلي (Wireframe)؟","options":["تخطيط ترتيب عناصر الصفحة قبل تنفيذ التصميم النهائي","قياس سرعة الإنترنت","تشفير قاعدة البيانات"],"answer":0,"explanation":"المخطط الهيكلي يوضح بنية الصفحة وتوزيع عناصرها."},{"question":"التسلسل البصري الجيد يساعد المستخدم على:","options":["ملاحظة المعلومات المهمة والتنقل بين المحتوى بسهولة","تجاهل العناوين","رؤية العناصر بترتيب عشوائي"],"answer":0,"explanation":"حجم العناصر وتباينها وترتيبها يوجّه انتباه المستخدم."}],"lesson13":[{"question":"ما الذي يقيسه عدد مشاهدات الصفحة (Page Views)؟","options":["عدد مرات فتح صفحات الموقع","عدد كلمات مرور المستخدم","سرعة كتابة الصفحة"],"answer":0,"explanation":"مشاهدات الصفحة مؤشر على مرات عرض الصفحات."},{"question":"معدل التحويل (Conversion Rate) يعبّر عن:","options":["نسبة الزوار الذين أكملوا هدفًا محددًا","حجم الصور في الموقع","عدد ألوان التصميم"],"answer":0,"explanation":"التحويل قد يكون تسجيلًا أو شراءً أو إكمال إجراء مطلوب."},{"question":"ما التقييم الإرشادي (Heuristic Evaluation)؟","options":["مراجعة الواجهة وفق مبادئ قابلية الاستخدام","تغيير كلمة مرور الموقع","عدّ الصور دون النظر إلى تجربة المستخدم"],"answer":0,"explanation":"التقييم الإرشادي يستخدم مبادئ محددة للعثور على مشكلات الاستخدام."}],"lesson14":[{"question":"ما الترتيب الصحيح لدورة PDCA؟","options":["خطط، نفّذ، تحقّق، حسّن أو اتخذ إجراء","احذف، اطبع، انسخ، أغلق","صمّم، انشر، توقف، تجاهل"],"answer":0,"explanation":"PDCA دورة متكررة للتخطيط والتنفيذ والتحقق والتحسين."},{"question":"ما الذي يختبره اختبار A/B؟","options":["مقارنة نسختين لمعرفة أيهما يحقق نتيجة أفضل","مقارنة جهازين بلا قياس","تغيير كل عناصر الموقع في الوقت نفسه"],"answer":0,"explanation":"اختبار A/B يقارن نسختين وفق مقياس أو هدف محدد."},{"question":"ما أفضل أساس لاختيار التحسين التالي للموقع؟","options":["نتائج الاختبار وملاحظات المستخدمين والبيانات","تخمين عشوائي دون مراجعة","إضافة تغييرات كثيرة بلا قياس"],"answer":0,"explanation":"التحسين التكراري يعتمد على الأدلة ثم يعيد الاختبار والقياس."}],"lesson1":[{"question":"أي ترتيب زمني أقرب لتطور تكنولوجيا المعلومات؟","options":["الحواسيب الإلكترونية، ثم الحواسيب الشخصية، ثم الإنترنت التجاري والويب، ثم الهواتف الذكية، ثم الحوسبة السحابية","الهواتف الذكية، ثم الحواسيب الإلكترونية، ثم الويب، ثم الحوسبة السحابية","الحوسبة السحابية، ثم الويب، ثم الحواسيب الشخصية، ثم الهواتف الذكية"],"answer":0,"explanation":"بدأت الحواسيب الإلكترونية قبل انتشار الحواسيب الشخصية والإنترنت والهواتف الذكية."},{"question":"إيه الفكرة الأساسية لقانون مور؟","options":["عدد الترانزستورات في الشريحة يتضاعف تقريبًا كل عامين","سرعة الإنترنت تتضاعف كل شهر","حجم كل جهاز كمبيوتر يتضاعف كل عامين"],"answer":0,"explanation":"زيادة عدد الترانزستورات ساعدت على رفع قدرات الحوسبة."},{"question":"منصة تتيح للناس التواصل ونشر المحتوى ومشاركته تُسمّى:","options":["تجارة إلكترونية","شبكة تواصل اجتماعي","حوسبة سحابية"],"answer":1,"explanation":"شبكات التواصل الاجتماعي تساعد المستخدمين على التواصل ومشاركة المحتوى."},{"question":"ما الفرق بين الواقع المعزز والواقع الافتراضي؟","options":["المعزز يضيف عناصر رقمية للعالم الحقيقي، والافتراضي يضع المستخدم في بيئة رقمية كاملة","الاثنان معناهما الدفع بالموبايل","الافتراضي يضيف عناصر رقمية للعالم الحقيقي، والمعزز يخلق بيئة كاملة"],"answer":0,"explanation":"الواقع المعزز يضيف معلومات رقمية للمشهد الحقيقي، أما الافتراضي فينشئ بيئة رقمية."},{"question":"ليه السيارة ذاتية القيادة تعالج بعض البيانات على الجهاز نفسه؟","options":["عشان تستجيب بسرعة من غير انتظار إرسال البيانات للسحابة","عشان تمنع استخدام الكاميرات","عشان تحوّل البيانات إلى نقود رقمية"],"answer":0,"explanation":"المعالجة المحلية تقلل وقت الاستجابة، وده مهم لقرارات القيادة والسلامة."},{"question":"إيه الفرق بين البِت العادي والكيوبِت؟","options":["البِت يكون 0 أو 1، والكيوبِت يستفيد من حالات كمومية متعددة","البِت يستخدم الإنترنت، والكيوبِت يستخدم الويب","مفيش فرق بينهم"],"answer":0,"explanation":"الحوسبة العادية تستخدم البتات، بينما الحوسبة الكمومية تستخدم الكيوبتات."}]};
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const opt = (value, text) => `<option value="${esc(value)}">${esc(text)}</option>`;
+
+$('lesson').innerHTML = opt('', 'اختار الدرس') + LESSONS.map(l => opt(l[1], l[1])).join('');
+$('quizLesson').innerHTML = opt('', 'اختار الدرس') + LESSONS.map(l => opt(l[0], l[1])).join('');
+
+let tab = 'rate';
+async function view() {
+  const session = db ? (await db.auth.getSession()).data.session : null;
+  const teacher = session && tab === 'teacher' ? (await db.rpc('is_teacher')).data === true : false;
+  $('out').hidden = !session;
+  $('auth').hidden = !!session || tab === 'teacher';
+  $('rate').hidden = !session || tab !== 'rate';
+  $('quiz').hidden = !session || tab !== 'quiz';
+  $('teacher').hidden = tab !== 'teacher';
+  if (tab === 'teacher') showDash(teacher);
+  return teacher;
+}
+document.querySelector('nav').onclick = e => {
+  if (!e.target.dataset.tab) return;
+  tab = e.target.dataset.tab;
+  document.querySelectorAll('nav button').forEach(b => b.removeAttribute('aria-current'));
+  e.target.setAttribute('aria-current', 'page');
+  view();
+};
+$('authForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!db) return $('authMsg').textContent = 'الخدمة ماتحملتش. حدّث الصفحة.';
+  const signUp = e.submitter?.value === 'up';
+  const account = { email: $('sEmail').value.trim(), password: $('sPass').value };
+  $('authMsg').textContent = 'لحظة...';
+  const { data, error } = signUp ? await db.auth.signUp(account) : await db.auth.signInWithPassword(account);
+  if (error) return $('authMsg').textContent = error.code === 'invalid_credentials' ? 'الإيميل أو كلمة المرور غلط.' : 'منجحش: ' + error.message;
+  if (!data.session) return $('authMsg').textContent = 'بعتنالك رسالة على الإيميل، أكد حسابك وبعدين ادخل.';
+  e.target.reset();
+  $('authMsg').textContent = '';
+  view();
+};
+
+$('feedbackForm').onsubmit = async e => {
+  e.preventDefault();
+  const form = e.target, button = form.querySelector('.main-btn');
+  button.disabled = true;
+  $('sent').textContent = 'جاري الإرسال...';
+  let failed = !db;
+  if (db) {
+    const { error } = await db.from('lesson_feedback').insert({
+      lesson: $('lesson').value,
+      understanding: new FormData(form).get('level'),
+      question: $('question').value.trim()
+    });
+    failed = !!error;
+  }
+  button.disabled = false;
+  if (!failed) form.reset();
+  $('sent').textContent = failed ? 'التقييم ماوصلش. اتأكد من النت وجرب تاني.' : 'تقييمك وصل للمستر، شكرًا!';
+};
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+$('quizLesson').onchange = () => {
+  const items = questionBank[$('quizLesson').value];
+  $('quizForm').innerHTML = !items ? '' : items.map((q, n) => `<fieldset><legend>${n + 1}. ${esc(q.question)}</legend>` +
+    shuffle(q.options.map((_, i) => i)).map(i => `<label class="opt"><input type="radio" name="q${n}" value="${i}" required>${esc(q.options[i])}</label>`).join('') +
+    '<p class="why" hidden></p></fieldset>').join('') + '<button class="main-btn">صحح إجاباتي</button><p class="msg" id="score" role="status"></p>';
+};
+
+$('quizForm').onsubmit = e => {
+  e.preventDefault();
+  const items = questionBank[$('quizLesson').value];
+  let score = 0;
+  e.target.querySelectorAll('fieldset').forEach((set, n) => {
+    const q = items[n], picked = set.querySelector(':checked');
+    if (+picked.value === q.answer) score++;
+    else picked.parentElement.classList.add('wrong');
+    set.querySelector(`input[value="${q.answer}"]`).parentElement.classList.add('right');
+    set.querySelectorAll('input').forEach(i => i.disabled = true);
+    const why = set.querySelector('.why');
+    why.textContent = q.explanation;
+    why.hidden = false;
+  });
+  e.target.querySelector('.main-btn').hidden = true;
+  $('score').textContent = `نتيجتك: ${score} من ${items.length}. اختار الدرس تاني لو حابب تعيد.`;
+};
+$('quizLesson').onfocus = () => { if ($('quizForm').querySelector('.right')) { $('quizLesson').value = ''; $('quizForm').innerHTML = ''; } };
+
+let rows = [];
+function showDash(on) {
+  $('loginForm').hidden = on;
+  $('dash').hidden = !on;
+  if (on) load();
+}
+
+async function load() {
+  $('dashMsg').textContent = 'جاري التحميل...';
+  const { data, error } = await db.from('lesson_feedback').select('lesson, understanding, question, created_at').order('created_at', { ascending: false });
+  $('dashMsg').textContent = error ? 'التقييمات ماتحملتش. دوس تحديث.' : '';
+  if (error) return;
+  rows = data;
+  const chosen = $('filter').value;
+  const names = new Set([...LESSONS.map(l => l[1]), ...rows.map(r => r.lesson)]);
+  $('filter').innerHTML = opt('', 'كل الدروس') + [...names].map(n => opt(n, n)).join('');
+  $('filter').value = chosen;
+  render();
+}
+
+function render() {
+  const list = rows.filter(r => !$('filter').value || r.lesson === $('filter').value);
+  $('stats').innerHTML = [['understood', 'فهموا', 'ok'], ['partial', 'نص نص', 'mid'], ['notunderstood', 'مفهموش', 'no']].map(([key, text, color]) => {
+    const n = list.filter(r => r.understanding === key).length;
+    return `<div style="--c:var(--${color})">${text}<strong>${n}</strong>${list.length ? Math.round(n / list.length * 100) : 0}%</div>`;
+  }).join('');
+  $('questions').innerHTML = list.filter(r => r.question).map(r =>
+    `<div class="q"><small>${esc(r.lesson)}، ${new Date(r.created_at).toLocaleDateString('ar-EG')}</small>${esc(r.question)}</div>`).join('') || '<p class="sub">لسه مفيش أسئلة.</p>';
+}
+
+$('filter').onchange = render;
+$('refresh').onclick = load;
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!db) return $('loginMsg').textContent = 'الخدمة ماتحملتش. حدّث الصفحة.';
+  $('loginMsg').textContent = '';
+  const { error } = await db.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
+  if (error) {
+    const why = { invalid_credentials: 'الإيميل أو كلمة المرور غلط.', email_not_confirmed: 'الإيميل ده لسه متأكدش في Supabase.' };
+    return $('loginMsg').textContent = why[error.code] || 'الدخول منجحش: ' + error.message;
+  }
+  e.target.reset();
+  if (!await view()) $('loginMsg').textContent = 'الحساب ده مش حساب المستر.';
+};
+$('logout').onclick = async () => {
+  await db.auth.signOut();
+  rows = [];
+  $('questions').innerHTML = $('stats').innerHTML = '';
+  view();
+};
+$('out').onclick = async () => {
+  await db.auth.signOut();
+  rows = [];
+  $('questions').innerHTML = $('stats').innerHTML = $('quizForm').innerHTML = '';
+  $('feedbackForm').reset();
+  $('quizLesson').value = '';
+  view();
+};
+view();
+</script>
+</body>
+</html>
